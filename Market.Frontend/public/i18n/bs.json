@@ -28,15 +28,29 @@
       "REDIRECT_IN": "Preusmjeravanje za {{seconds}}s"
     },
     "REGISTER": {
-      "TAGLINE": "Napravite nalog za kupovinu",
-      "TITLE": "Registracija",
-      "SUBTITLE": "Unesite podatke za novi nalog",
+      "TAGLINE": "Trenerski pristup ligi",
+      "TITLE": "Registracija trenera",
+      "SUBTITLE": "Unesite podatke za trenerski račun",
       "BUTTON": "Registruj se",
       "LOADING": "Registracija...",
       "OR": "ili",
       "HAVE_ACCOUNT": "Već imate nalog?",
       "LOGIN": "Prijavite se",
+      "CHECK_EMAIL": "Provjerite email i otvorite link za aktivaciju računa.",
+      "RESEND_HELP": "Ako link nije stigao ili je istekao, nakon jedne minute ponovo pošaljite obrazac s istim emailom i lozinkom.",
+      "BACK_TO_FORM": "Nazad na obrazac",
       "BACK_TO_HOME": "Nazad na početnu"
+    },
+    "ACTIVATE_ACCOUNT": {
+      "TITLE": "Aktivacija računa",
+      "INSTRUCTIONS": "Potvrdite email adresu da biste mogli pristupiti trenerskom računu.",
+      "BUTTON": "Aktiviraj račun",
+      "LOADING": "Aktivacija...",
+      "SUCCESS": "Račun je aktiviran. Sada se možete prijaviti.",
+      "INVALID_LINK": "Link za aktivaciju je nevažeći, iskorišten ili je istekao.",
+      "REQUEST_FAILED": "Aktivacija trenutno nije uspjela. Pokušajte ponovo.",
+      "REQUEST_NEW": "Otvori obrazac za registraciju",
+      "BACK_TO_LOGIN": "Nazad na prijavu"
     },
     "FORGOT_PASSWORD": {
       "TAGLINE": "Vratite pristup svom nalogu",

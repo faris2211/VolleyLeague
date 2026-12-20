@@ -4,5 +4,6 @@ export interface CurrentUserDto {
   isAdmin: boolean;
   isManager: boolean;
   isEmployee: boolean;
+  isCoach: boolean;
   tokenVersion: number;
 }

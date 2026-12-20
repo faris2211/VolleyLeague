@@ -27,6 +27,7 @@ const SKIPPED_AUTH_PATHS = [
   '/api/auth/refresh',
   '/api/auth/logout',
   '/api/auth/register',
+  '/api/auth/activate-account',
   '/api/auth/forgot-password',
   '/api/auth/reset-password'
 ];

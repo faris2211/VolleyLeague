@@ -1,5 +1,6 @@
 ﻿using Market.Application.Modules.Auth.Commands.ChangePassword;
 using Market.Application.Modules.Auth.Commands.ForgotPassword;
+using Market.Application.Modules.Auth.Commands.ActivateAccount;
 using Market.Application.Modules.Auth.Commands.Login;
 using Market.Application.Modules.Auth.Commands.Logout;
 using Market.Application.Modules.Auth.Commands.Refresh;
@@ -55,19 +56,27 @@ public sealed class AuthController(IMediator mediator) : ControllerBase
     }
 
     /// <summary>
-    /// Registers a new customer account and logs it in (201 + tokens, same shape as login).
-    /// An email that is already registered returns 400 with a field error on "email".
+    /// Registers a pending coach account and sends its activation link.
     /// </summary>
     [HttpPost("register")]
     [AllowAnonymous]
-    [ProducesResponseType(typeof(RegisterCommandDto), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status400BadRequest)]
-    public async Task<ActionResult<RegisterCommandDto>> Register([FromBody] RegisterCommand command, CancellationToken ct)
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Register([FromBody] RegisterCommand command, CancellationToken ct)
     {
-        var tokens = await mediator.Send(command, ct);
+        await mediator.Send(command, ct);
+        return NoContent();
+    }
 
-        // 201 Created; the Location header points to the profile of the new user (GET api/auth/me)
-        return CreatedAtAction(nameof(GetMe), tokens);
+    [HttpPost("activate-account")]
+    [AllowAnonymous]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ActivateAccount([FromBody] ActivateAccountCommand command, CancellationToken ct)
+    {
+        await mediator.Send(command, ct);
+        return NoContent();
     }
 
     /// <summary>

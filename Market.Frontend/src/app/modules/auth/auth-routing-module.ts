@@ -6,6 +6,7 @@ import {ForgotPasswordComponent} from './forgot-password/forgot-password.compone
 import {RegisterComponent} from './register/register.component';
 import {LogoutComponent} from './logout/logout.component';
 import {ResetPasswordComponent} from './reset-password/reset-password.component';
+import {ActivateAccountComponent} from './activate-account/activate-account.component';
 
 const routes: Routes = [
   {
@@ -14,6 +15,7 @@ const routes: Routes = [
     children: [
       { path: 'login', component: LoginComponent },
       { path: 'register', component: RegisterComponent },
+      { path: 'activate-account', component: ActivateAccountComponent },
       { path: 'forgot-password', component: ForgotPasswordComponent },
       // link iz emaila: /auth/reset-password?email=...&token=...
       { path: 'reset-password', component: ResetPasswordComponent },

@@ -8,8 +8,8 @@
 
   <div class="auth-content">
     <div class="auth-brand">
-      <mat-icon class="brand-icon">storefront</mat-icon>
-      <h1 class="brand-name">FIT Market</h1>
+      <mat-icon class="brand-icon">sports_volleyball</mat-icon>
+      <h1 class="brand-name">VolleyLeague</h1>
       <p class="brand-tagline">{{ 'AUTH.REGISTER.TAGLINE' | translate }}</p>
     </div>
 
@@ -27,6 +27,21 @@
           </div>
         }
 
+        @if (registrationSubmitted) {
+          <p role="status">{{ 'AUTH.REGISTER.CHECK_EMAIL' | translate }}</p>
+          <p>{{ 'AUTH.REGISTER.RESEND_HELP' | translate }}</p>
+          <div class="actions">
+            <a mat-raised-button color="primary" class="submit-button"
+               routerLink="/auth/login" queryParamsHandling="preserve">
+              {{ 'AUTH.REGISTER.LOGIN' | translate }}
+            </a>
+          </div>
+          <div class="auth-prompt">
+            <button mat-button type="button" (click)="registrationSubmitted = false">
+              {{ 'AUTH.REGISTER.BACK_TO_FORM' | translate }}
+            </button>
+          </div>
+        } @else {
         <form [formGroup]="form" (ngSubmit)="onSubmit()">
           <div class="field-row">
             <mat-form-field appearance="outline" class="full-width">
@@ -121,6 +136,7 @@
             <a routerLink="/auth/login" queryParamsHandling="preserve">{{ 'AUTH.REGISTER.LOGIN' | translate }}</a>
           </div>
         </form>
+        }
       </mat-card-content>
     </mat-card>
 

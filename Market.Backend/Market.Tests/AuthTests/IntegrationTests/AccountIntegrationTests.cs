@@ -1,5 +1,5 @@
 using Market.Application.Modules.Auth.Commands.ChangePassword;
-using Market.Application.Modules.Auth.Commands.Register;
+using Market.Application.Modules.Auth.Commands.Login;
 using Market.Application.Modules.Auth.Queries.GetMe;
 using Market.Shared.Dtos;
 using System.Net;
@@ -38,12 +38,23 @@ public class AccountIntegrationTests
     }
 
     /// <summary>
-    /// Registers a new customer with <see cref="Password"/> and returns its email and tokens.
+    /// Registers and activates a coach before opening a session for the remaining account tests.
     /// </summary>
-    private async Task<(string Email, RegisterCommandDto Tokens)> RegisterAsync()
+    private async Task<(string Email, LoginCommandDto Tokens)> RegisterAsync()
     {
+        using var client = CreateClient();
         var email = NewEmail();
-        var response = await CreateClient().PostAsJsonAsync("api/auth/register", new
+        var activationToken = await RegisterPendingCoachAsync(client, email);
+        var activation = await client.PostAsJsonAsync("api/auth/activate-account", new { Token = activationToken });
+        Assert.Equal(HttpStatusCode.NoContent, activation.StatusCode);
+        var login = await client.PostAsJsonAsync("api/auth/login", new { Email = email, Password });
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+        return (email, (await login.Content.ReadFromJsonAsync<LoginCommandDto>())!);
+    }
+
+    private async Task<string> RegisterPendingCoachAsync(HttpClient client, string email)
+    {
+        var response = await client.PostAsJsonAsync("api/auth/register", new
         {
             Firstname = "Lejla",
             Lastname = "Kovač",
@@ -52,10 +63,15 @@ public class AccountIntegrationTests
             Address = "Titova 10",
             City = "Sarajevo"
         });
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-
-        var tokens = await response.Content.ReadFromJsonAsync<RegisterCommandDto>();
-        return (email, tokens!);
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Empty(await response.Content.ReadAsByteArrayAsync());
+        var emailBody = Assert.Single(_factory.Emails.SentTo(email)).HtmlBody;
+        var link = ExtractLink(emailBody);
+        var plainTextBody = WebUtility.HtmlDecode(Regex.Replace(emailBody, "<[^>]+>", string.Empty));
+        Assert.Contains(link, plainTextBody);
+        Assert.StartsWith($"{CustomWebApplicationFactory<Program>.FrontendBaseUrl}/auth/activate-account#token=", link);
+        var token = HttpUtility.ParseQueryString(new Uri(link).Fragment[1..])["token"];
+        return Assert.IsType<string>(token);
     }
 
     private static async Task<FieldErrorDto[]> ReadFieldErrorsAsync(HttpResponseMessage response)
@@ -66,10 +82,24 @@ public class AccountIntegrationTests
     }
 
     [Fact]
-    public async Task Post_Register_NewCustomer_Returns201WithTokens_AndIsLoggedIn()
+    public async Task Post_Register_CoachMustActivateExactlyOnceBeforeLogin()
     {
-        // Act
-        var (email, tokens) = await RegisterAsync();
+        using var client = CreateClient();
+        var email = NewEmail();
+        var loginRequest = new { Email = email, Password };
+        var token = await RegisterPendingCoachAsync(client, email);
+
+        var pendingLogin = await client.PostAsJsonAsync("api/auth/login", loginRequest);
+        Assert.Equal(HttpStatusCode.Unauthorized, pendingLogin.StatusCode);
+
+        var activation = await client.PostAsJsonAsync("api/auth/activate-account", new { Token = token });
+        Assert.Equal(HttpStatusCode.NoContent, activation.StatusCode);
+        var repeated = await client.PostAsJsonAsync("api/auth/activate-account", new { Token = token });
+        Assert.Equal("token", Assert.Single(await ReadFieldErrorsAsync(repeated)).Field);
+
+        var login = await client.PostAsJsonAsync("api/auth/login", loginRequest);
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+        var tokens = Assert.IsType<LoginCommandDto>(await login.Content.ReadFromJsonAsync<LoginCommandDto>());
         var me = await CreateClient(tokens.AccessToken).GetFromJsonAsync<GetMeQueryDto>("api/auth/me");
 
         // Assert
@@ -79,7 +109,8 @@ public class AccountIntegrationTests
         Assert.Equal(email, me!.Email);
         Assert.Equal("Titova 10", me.Address);
         Assert.Equal("Sarajevo", me.City);
-        Assert.False(me.IsAdmin || me.IsManager || me.IsEmployee); // a new account is a customer
+        Assert.True(me.IsCoach);
+        Assert.False(me.IsAdmin || me.IsManager || me.IsEmployee);
     }
 
     [Fact]
@@ -147,7 +178,9 @@ public class AccountIntegrationTests
 
         // Act 1: forgot password → email with the link
         var forgot = await anonymous.PostAsJsonAsync("api/auth/forgot-password", new { Email = email });
-        var link = ExtractLink(Assert.Single(_factory.Emails.SentTo(email)).HtmlBody);
+        var resetEmail = Assert.Single(_factory.Emails.SentTo(email),
+            message => message.HtmlBody.Contains("/auth/reset-password?"));
+        var link = ExtractLink(resetEmail.HtmlBody);
         var query = HttpUtility.ParseQueryString(new Uri(link).Query);
 
         // Act 2: the frontend sends email + token from the link (twice: the second use must fail)

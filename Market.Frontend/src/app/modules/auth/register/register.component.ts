@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { AuthApiService } from '../../../api-services/auth/auth-api.service';
 import { RegisterCommand } from '../../../api-services/auth/auth-api.model';
 import { BaseComponent } from '../../../core/components/base-classes/base-component';
 import { applyServerErrors } from '../../../core/forms/server-errors';
@@ -9,9 +9,6 @@ import {
   CrossFieldErrorStateMatcher,
   PASSWORD_MIN_LENGTH
 } from '../../../core/forms/validators';
-import { AuthFacadeService } from '../../../core/services/auth/auth-facade.service';
-import { CurrentUserService } from '../../../core/services/auth/current-user.service';
-import { isSafeReturnUrl } from '../../../core/services/auth/return-url';
 import { USER_CONSTRAINTS } from '../../account/user-constraints';
 
 /** Tipizirana forma registracije. Imena kontrola = imena polja API-ja (za applyServerErrors). */
@@ -27,7 +24,7 @@ interface RegisterForm {
 }
 
 /**
- * Registracija kupca (/auth/register).
+ * Coach registration (/auth/register).
  *
  * - pravilo lozinke kao na backendu (AppValidators.password) + hint ispod polja
  * - CROSS-FIELD validator "lozinke se ne podudaraju" (AppValidators.passwordsMatch na grupi),
@@ -35,8 +32,6 @@ interface RegisterForm {
  * - greške servera po polju (validator na backendu, 400) → applyServerErrors
  * - zauzet email provjerava handler na backendu (treba baza podataka): 409 i poruka
  *   "Email je već registrovan." u banneru iznad forme (applyServerErrors vraća ErrorDto.message)
- * - backend odmah vraća tokene: snimaju se kao kod logina, pa i preusmjerenje radi kao login
- *   (?returnUrl ako je siguran, inače početna stranica korisnika)
  */
 @Component({
   selector: 'app-register',
@@ -45,10 +40,8 @@ interface RegisterForm {
   styleUrl: './register.component.scss',
 })
 export class RegisterComponent extends BaseComponent {
-  private auth = inject(AuthFacadeService);
-  private router = inject(Router);
-  private route = inject(ActivatedRoute);
-  private currentUser = inject(CurrentUserService);
+  private readonly authApi = inject(AuthApiService);
+  registrationSubmitted = false;
 
   private readonly limits = USER_CONSTRAINTS;
   protected readonly passwordMinLength = PASSWORD_MIN_LENGTH;
@@ -112,16 +105,12 @@ export class RegisterComponent extends BaseComponent {
     };
 
     this.startLoading();
-    this.auth.register(payload).subscribe({
+    this.authApi.register(payload).subscribe({
       next: () => {
         this.stopLoading();
-        // isto kao login: ?returnUrl samo ako je putanja unutar aplikacije
-        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
-        if (isSafeReturnUrl(returnUrl)) {
-          this.router.navigateByUrl(returnUrl);
-        } else {
-          this.router.navigate([this.currentUser.getDefaultRoute()]);
-        }
+        this.form.controls.password.reset();
+        this.form.controls.confirmPassword.reset();
+        this.registrationSubmitted = true;
       },
       // "email" → greška ispod polja Email; opšta poruka ide u banner iznad forme
       error: (err) => this.stopLoading(applyServerErrors(this.form, err))

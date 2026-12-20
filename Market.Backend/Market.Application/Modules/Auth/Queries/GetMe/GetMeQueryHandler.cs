@@ -21,7 +21,8 @@ public sealed class GetMeQueryHandler(IAppDbContext ctx, IAppCurrentUser current
                 City = x.City,
                 IsAdmin = x.IsAdmin,
                 IsManager = x.IsManager,
-                IsEmployee = x.IsEmployee
+                IsEmployee = x.IsEmployee,
+                IsCoach = x.IsCoach
             })
             .FirstOrDefaultAsync(ct);
 

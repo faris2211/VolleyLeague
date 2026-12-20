@@ -65,7 +65,7 @@ public sealed class RefreshTokenCommandHandler(
             throw new MarketUnauthorizedException(InvalidTokenMessage);
 
         var user = rt.User;
-        if (!user.IsEnabled || user.IsDeleted)
+        if (!user.CanSignIn)
             throw new MarketUnauthorizedException(InvalidTokenMessage);
 
         // 5) Rotation: revoke the old one

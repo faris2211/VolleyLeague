@@ -31,6 +31,7 @@ public static class DynamicDataSeeder
 
         await SeedProductCategoriesAsync(context);
         await SeedUsersAsync(context);
+        await SeedCoachAsync(context);
         await SeedProductsAsync(context);
         await SeedOrdersAsync(context);
         await SeedPromotionsAsync(context);
@@ -76,6 +77,25 @@ public static class DynamicDataSeeder
             await context.SaveChangesAsync();
             Console.WriteLine("✅ Dynamic seed: product categories added.");
         }
+    }
+
+    private static async Task SeedCoachAsync(DatabaseContext context)
+    {
+        const string email = "coach@volleyleague.local";
+        if (await context.Users.AnyAsync(x => x.Email == email))
+            return;
+
+        var coach = new MarketUserEntity
+        {
+            Firstname = "Demo",
+            Lastname = "Coach",
+            Email = email,
+            IsCoach = true,
+            EmailConfirmedAtUtc = DateTime.UtcNow
+        };
+        coach.PasswordHash = new PasswordHasher<MarketUserEntity>().HashPassword(coach, "Coach123!");
+        context.Users.Add(coach);
+        await context.SaveChangesAsync();
     }
 
     /// <summary>

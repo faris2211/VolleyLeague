@@ -3,14 +3,17 @@ using Market.Application.Abstractions;
 using Market.Application.Common;
 using Market.Application.Common.Exceptions;
 using Market.Application.Modules.Auth.Commands.ChangePassword;
+using Market.Application.Modules.Auth.Commands.ActivateAccount;
 using Market.Application.Modules.Auth.Commands.ForgotPassword;
 using Market.Application.Modules.Auth.Commands.Login;
 using Market.Application.Modules.Auth.Commands.Refresh;
+using Market.Application.Modules.Auth.Commands.Register;
 using Market.Application.Modules.Auth.Commands.ResetPassword;
 using Market.Domain.Entities.Identity;
 using Market.Infrastructure.Common;
 using Market.Shared.Options;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
 
 namespace Market.Tests.AuthTests.UnitTests;
@@ -60,6 +63,58 @@ public class AccountUnitTests
         });
 
         return new JwtTokenService(options, _time);
+    }
+
+    [Fact]
+    public async Task Register_PendingCoachCanRequestReplacementLinkWithSameCredentials()
+    {
+        await using var context = GetInMemoryDbContext();
+        var emails = new CapturingEmailSender();
+        var frontend = Microsoft.Extensions.Options.Options.Create(new FrontendOptions { BaseUrl = "http://localhost:4200" });
+        var register = new RegisterCommandHandler(context, _hasher, emails, frontend, _time,
+            NullLogger<RegisterCommandHandler>.Instance);
+        var request = new RegisterCommand
+        {
+            Email = "coach@test.local", Firstname = "Test", Lastname = "Coach", Password = Password
+        };
+        await register.Handle(request, CancellationToken.None);
+        var firstHash = (await context.AccountActivationTokens.SingleAsync()).TokenHash;
+
+        await register.Handle(request, CancellationToken.None);
+        Assert.Single(emails.SentTo(request.Email));
+
+        _time.Advance(RegisterCommandHandler.ResendDelay);
+        await register.Handle(request, CancellationToken.None);
+
+        Assert.Equal(2, emails.SentTo(request.Email).Count);
+        Assert.NotEqual(firstHash, (await context.AccountActivationTokens.SingleAsync()).TokenHash);
+        Assert.Null((await context.Users.SingleAsync()).EmailConfirmedAtUtc);
+    }
+
+    [Fact]
+    public async Task ActivateAccount_ExpiredToken_LeavesCoachUnconfirmed()
+    {
+        await using var context = GetInMemoryDbContext();
+        var coach = await AddUserAsync(context);
+        coach.IsCoach = true;
+        var token = SecureToken.Generate(32);
+        var activation = new AccountActivationTokenEntity
+        {
+            UserId = coach.Id,
+            TokenHash = SecureToken.Hash(token),
+            ExpiresAtUtc = _time.GetUtcNow().UtcDateTime.AddMinutes(1)
+        };
+        context.AccountActivationTokens.Add(activation);
+        await context.SaveChangesAsync();
+        _time.Advance(TimeSpan.FromMinutes(1));
+
+        var handler = new ActivateAccountCommandHandler(context, _time);
+        var exception = await Assert.ThrowsAsync<ValidationException>(() =>
+            handler.Handle(new ActivateAccountCommand { Token = token }, CancellationToken.None));
+
+        Assert.Equal(nameof(ActivateAccountCommand.Token), Assert.Single(exception.Errors).PropertyName);
+        Assert.Null(activation.UsedAtUtc);
+        Assert.Null(coach.EmailConfirmedAtUtc);
     }
 
     [Fact]
