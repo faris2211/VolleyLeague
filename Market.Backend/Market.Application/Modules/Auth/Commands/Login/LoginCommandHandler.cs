@@ -19,7 +19,8 @@ public sealed class LoginCommandHandler(
         var email = request.Email.Trim().ToLowerInvariant();
 
         var user = await ctx.Users
-            .FirstOrDefaultAsync(x => x.Email.ToLower() == email && x.IsEnabled && !x.IsDeleted, ct)
+            .FirstOrDefaultAsync(x => x.Email.ToLower() == email && x.IsEnabled && !x.IsDeleted &&
+                (!x.IsCoach || x.EmailConfirmedAtUtc.HasValue), ct)
             ?? throw new MarketUnauthorizedException(InvalidCredentialsMessage);
 
         var verify = hasher.VerifyHashedPassword(user, user.PasswordHash, request.Password);

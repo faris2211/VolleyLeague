@@ -28,15 +28,29 @@
       "REDIRECT_IN": "Redirecting in {{seconds}}s"
     },
     "REGISTER": {
-      "TAGLINE": "Create an account to start shopping",
-      "TITLE": "Create an account",
-      "SUBTITLE": "Enter your details to create a new account",
+      "TAGLINE": "League access for coaches",
+      "TITLE": "Coach registration",
+      "SUBTITLE": "Enter your details to create a coach account",
       "BUTTON": "Register",
       "LOADING": "Registering...",
       "OR": "or",
       "HAVE_ACCOUNT": "Already have an account?",
       "LOGIN": "Log in",
+      "CHECK_EMAIL": "Check your email and open the activation link.",
+      "RESEND_HELP": "If the link did not arrive or has expired, wait one minute and submit the form again with the same email and password.",
+      "BACK_TO_FORM": "Back to the form",
       "BACK_TO_HOME": "Back to home"
+    },
+    "ACTIVATE_ACCOUNT": {
+      "TITLE": "Activate your account",
+      "INSTRUCTIONS": "Confirm your email address to access your coach account.",
+      "BUTTON": "Activate account",
+      "LOADING": "Activating...",
+      "SUCCESS": "Your account is active. You can now log in.",
+      "INVALID_LINK": "The activation link is invalid, has already been used, or has expired.",
+      "REQUEST_FAILED": "Activation failed. Please try again.",
+      "REQUEST_NEW": "Open the registration form",
+      "BACK_TO_LOGIN": "Back to login"
     },
     "FORGOT_PASSWORD": {
       "TAGLINE": "Get back into your account",

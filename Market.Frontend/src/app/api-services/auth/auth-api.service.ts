@@ -9,7 +9,6 @@ import {
   RefreshTokenCommandDto,
   LogoutCommand,
   RegisterCommand,
-  RegisterCommandDto,
   ForgotPasswordCommand,
   ResetPasswordCommand,
   GetMeQueryDto,
@@ -19,7 +18,7 @@ import {
 } from './auth-api.model';
 
 /**
- * Pozivi koji vraćaju tokene (login, refresh, register, change-password) iz komponenti idu
+ * Pozivi koji vraćaju tokene (login, refresh, change-password) iz komponenti idu
  * preko AuthFacadeService – on tokene snimi i osvježi prijavljenog korisnika.
  */
 @Injectable({
@@ -54,10 +53,14 @@ export class AuthApiService {
   }
 
   /**
-   * POST /api/auth/register → 201 + tokeni (novi kupac je odmah prijavljen).
+   * Registers a coach and requests an activation email.
    */
-  register(payload: RegisterCommand): Observable<RegisterCommandDto> {
-    return this.http.post<RegisterCommandDto>(`${this.baseUrl}/register`, payload);
+  register(payload: RegisterCommand): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/register`, payload);
+  }
+
+  activateAccount(token: string): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/activate-account`, { token });
   }
 
   /**

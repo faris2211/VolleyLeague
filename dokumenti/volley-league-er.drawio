@@ -21,7 +21,7 @@
           <mxGeometry x="1265" y="78" width="168" height="18" as="geometry" />
         </mxCell>
         <mxCell id="MarketUser" parent="1" value="MarketUser" style="swimlane;startSize=37;horizontal=1;rounded=0;align=left;spacingLeft=12;collapsible=0;fillColor=#17485e;swimlaneFillColor=#ffffff;strokeColor=#c9d5e0;fontColor=#ffffff;fontSize=19;fontStyle=1;fontFamily=Segoe UI;" vertex="1">
-          <mxGeometry x="54" y="142" width="270" height="160" as="geometry" />
+          <mxGeometry x="54" y="142" width="270" height="206" as="geometry" />
         </mxCell>
         <mxCell id="MarketUser-field-0-key" parent="MarketUser" value="PK" style="rect;strokeColor=none;fillColor=#eaf4f8;fontColor=#17485e;fontSize=11;fontStyle=1;align=left;spacingLeft=9;fontFamily=Segoe UI;" vertex="1">
           <mxGeometry x="1" y="37" width="61" height="23" as="geometry" />
@@ -53,11 +53,23 @@
         <mxCell id="MarketUser-field-3-type" parent="MarketUser" value="bool" style="text;strokeColor=none;fillColor=none;align=right;spacingRight=3;fontSize=11;fontColor=#47596d;fontFamily=Segoe UI;" vertex="1">
           <mxGeometry x="214" y="106" width="49" height="23" as="geometry" />
         </mxCell>
-        <mxCell id="MarketUser-field-4" parent="MarketUser" value="Theme" style="text;strokeColor=none;fillColor=none;align=left;spacingLeft=4;overflow=visible;fontSize=12;fontFamily=Consolas;" vertex="1">
+        <mxCell id="MarketUser-field-4" parent="MarketUser" value="IsCoach" style="text;strokeColor=none;fillColor=none;align=left;spacingLeft=4;overflow=visible;fontSize=12;fontFamily=Consolas;" vertex="1">
           <mxGeometry x="66" y="129" width="145" height="23" as="geometry" />
         </mxCell>
-        <mxCell id="MarketUser-field-4-type" parent="MarketUser" value="enum" style="text;strokeColor=none;fillColor=none;align=right;spacingRight=3;fontSize=11;fontColor=#47596d;fontFamily=Segoe UI;" vertex="1">
+        <mxCell id="MarketUser-field-4-type" parent="MarketUser" value="bool" style="text;strokeColor=none;fillColor=none;align=right;spacingRight=3;fontSize=11;fontColor=#47596d;fontFamily=Segoe UI;" vertex="1">
           <mxGeometry x="214" y="129" width="49" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="MarketUser-field-5" parent="MarketUser" value="EmailConfirmedAtUtc" style="text;strokeColor=none;fillColor=none;align=left;spacingLeft=4;overflow=visible;fontSize=12;fontFamily=Consolas;" vertex="1">
+          <mxGeometry x="66" y="152" width="145" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="MarketUser-field-5-type" parent="MarketUser" value="datetime?" style="text;strokeColor=none;fillColor=none;align=right;spacingRight=3;fontSize=11;fontColor=#47596d;fontFamily=Segoe UI;" vertex="1">
+          <mxGeometry x="214" y="152" width="49" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="MarketUser-field-6" parent="MarketUser" value="Theme" style="text;strokeColor=none;fillColor=none;align=left;spacingLeft=4;overflow=visible;fontSize=12;fontFamily=Consolas;" vertex="1">
+          <mxGeometry x="66" y="175" width="145" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="MarketUser-field-6-type" parent="MarketUser" value="enum" style="text;strokeColor=none;fillColor=none;align=right;spacingRight=3;fontSize=11;fontColor=#47596d;fontFamily=Segoe UI;" vertex="1">
+          <mxGeometry x="214" y="175" width="49" height="23" as="geometry" />
         </mxCell>
         <mxCell id="ClubApplication" parent="1" value="ClubApplication" style="swimlane;startSize=37;horizontal=1;rounded=0;align=left;spacingLeft=12;collapsible=0;fillColor=#17485e;swimlaneFillColor=#ffffff;strokeColor=#c9d5e0;fontColor=#ffffff;fontSize=19;fontStyle=1;fontFamily=Segoe UI;" vertex="1">
           <mxGeometry x="430" y="142" width="270" height="183" as="geometry" />
@@ -566,6 +578,48 @@
         <mxCell id="PlayerAppearance-field-5-type" parent="PlayerAppearance" value="" style="text;strokeColor=none;fillColor=none;align=right;spacingRight=3;fontSize=11;fontColor=#47596d;fontFamily=Segoe UI;" vertex="1">
           <mxGeometry x="214" y="152" width="49" height="23" as="geometry" />
         </mxCell>
+        <mxCell id="AccountActivationToken" parent="1" value="AccountActivationToken" style="swimlane;startSize=37;horizontal=1;rounded=0;align=left;spacingLeft=12;collapsible=0;fillColor=#17485e;swimlaneFillColor=#ffffff;strokeColor=#c9d5e0;fontColor=#ffffff;fontSize=19;fontStyle=1;fontFamily=Segoe UI;" vertex="1">
+          <mxGeometry x="430" y="1108" width="270" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="AccountActivationToken-field-0-key" parent="AccountActivationToken" value="PK" style="rect;strokeColor=none;fillColor=#eaf4f8;fontColor=#17485e;fontSize=11;fontStyle=1;align=left;spacingLeft=9;fontFamily=Segoe UI;" vertex="1">
+          <mxGeometry x="1" y="37" width="61" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="AccountActivationToken-field-0" parent="AccountActivationToken" value="Id" style="text;strokeColor=none;fillColor=none;align=left;spacingLeft=4;overflow=visible;fontSize=12;fontFamily=Consolas;" vertex="1">
+          <mxGeometry x="66" y="37" width="145" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="AccountActivationToken-field-0-type" parent="AccountActivationToken" value="int" style="text;strokeColor=none;fillColor=none;align=right;spacingRight=3;fontSize=11;fontColor=#47596d;fontFamily=Segoe UI;" vertex="1">
+          <mxGeometry x="214" y="37" width="49" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="AccountActivationToken-field-1-key" parent="AccountActivationToken" value="FK · UQ" style="rect;strokeColor=none;fillColor=#eaf4f8;fontColor=#17485e;fontSize=11;fontStyle=1;align=left;spacingLeft=9;fontFamily=Segoe UI;" vertex="1">
+          <mxGeometry x="1" y="60" width="61" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="AccountActivationToken-field-1" parent="AccountActivationToken" value="UserId" style="text;strokeColor=none;fillColor=none;align=left;spacingLeft=4;overflow=visible;fontSize=12;fontFamily=Consolas;" vertex="1">
+          <mxGeometry x="66" y="60" width="145" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="AccountActivationToken-field-1-type" parent="AccountActivationToken" value="int" style="text;strokeColor=none;fillColor=none;align=right;spacingRight=3;fontSize=11;fontColor=#47596d;fontFamily=Segoe UI;" vertex="1">
+          <mxGeometry x="214" y="60" width="49" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="AccountActivationToken-field-2-key" parent="AccountActivationToken" value="UQ" style="rect;strokeColor=none;fillColor=#eaf4f8;fontColor=#17485e;fontSize=11;fontStyle=1;align=left;spacingLeft=9;fontFamily=Segoe UI;" vertex="1">
+          <mxGeometry x="1" y="83" width="61" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="AccountActivationToken-field-2" parent="AccountActivationToken" value="TokenHash" style="text;strokeColor=none;fillColor=none;align=left;spacingLeft=4;overflow=visible;fontSize=12;fontFamily=Consolas;" vertex="1">
+          <mxGeometry x="66" y="83" width="145" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="AccountActivationToken-field-2-type" parent="AccountActivationToken" value="string" style="text;strokeColor=none;fillColor=none;align=right;spacingRight=3;fontSize=11;fontColor=#47596d;fontFamily=Segoe UI;" vertex="1">
+          <mxGeometry x="214" y="83" width="49" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="AccountActivationToken-field-3" parent="AccountActivationToken" value="ExpiresAtUtc" style="text;strokeColor=none;fillColor=none;align=left;spacingLeft=4;overflow=visible;fontSize=12;fontFamily=Consolas;" vertex="1">
+          <mxGeometry x="66" y="106" width="145" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="AccountActivationToken-field-3-type" parent="AccountActivationToken" value="datetime" style="text;strokeColor=none;fillColor=none;align=right;spacingRight=3;fontSize=11;fontColor=#47596d;fontFamily=Segoe UI;" vertex="1">
+          <mxGeometry x="214" y="106" width="49" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="AccountActivationToken-field-4" parent="AccountActivationToken" value="UsedAtUtc" style="text;strokeColor=none;fillColor=none;align=left;spacingLeft=4;overflow=visible;fontSize=12;fontFamily=Consolas;" vertex="1">
+          <mxGeometry x="66" y="129" width="145" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="AccountActivationToken-field-4-type" parent="AccountActivationToken" value="datetime?" style="text;strokeColor=none;fillColor=none;align=right;spacingRight=3;fontSize=11;fontColor=#47596d;fontFamily=Segoe UI;" vertex="1">
+          <mxGeometry x="214" y="129" width="49" height="23" as="geometry" />
+        </mxCell>
         <mxCell id="Match" parent="1" value="Match" style="swimlane;startSize=37;horizontal=1;rounded=0;align=left;spacingLeft=12;collapsible=0;fillColor=#51416e;swimlaneFillColor=#ffffff;strokeColor=#c9d5e0;fontColor=#ffffff;fontSize=19;fontStyle=1;fontFamily=Segoe UI;" vertex="1">
           <mxGeometry x="806" y="1108" width="270" height="206" as="geometry" />
         </mxCell>
@@ -951,28 +1005,53 @@
             <mxPoint x="15" y="-13" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="link-17" parent="1" source="Match" target="PlayerAppearance" style="edgeStyle=segmentEdgeStyle;rounded=0;orthogonalLoop=1;html=1;strokeColor=#5c6f82;strokeWidth=1.45;startArrow=none;endArrow=none;exitX=0.0;exitY=0.49514563106796117;exitPerimeter=0;entryX=1.0;entryY=0.5573770491803278;entryPerimeter=0;jumpStyle=gap;jumpSize=7;" edge="1">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="link-17" parent="1" source="MarketUser" target="AccountActivationToken" style="edgeStyle=segmentEdgeStyle;rounded=0;orthogonalLoop=1;html=1;strokeColor=#5c6f82;strokeWidth=1.45;startArrow=none;endArrow=none;exitX=0.0;exitY=0.5097087378640777;exitPerimeter=0;entryX=0.2037037037037037;entryY=0.0;entryPerimeter=0;jumpStyle=gap;jumpSize=7;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="15" y="247" />
+              <mxPoint x="15" y="1078" />
+              <mxPoint x="485" y="1078" />
+            </Array>
+          </mxGeometry>
         </mxCell>
         <mxCell id="link-17-parent" parent="link-17" vertex="1" connectable="0" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=11;labelBackgroundColor=#f7f9fc;">
           <mxGeometry x="-1" relative="1" as="geometry">
             <mxPoint x="-20" y="-11" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="link-17-child" parent="link-17" vertex="1" connectable="0" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=11;labelBackgroundColor=#f7f9fc;">
+        <mxCell id="link-17-child" parent="link-17" vertex="1" connectable="0" value="0..1" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=11;labelBackgroundColor=#f7f9fc;">
           <mxGeometry x="1" relative="1" as="geometry">
-            <mxPoint x="20" y="-11" as="offset" />
+            <mxPoint x="15" y="-13" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="link-18" parent="1" source="Match" target="MatchSet" style="edgeStyle=segmentEdgeStyle;rounded=0;orthogonalLoop=1;html=1;strokeColor=#5c6f82;strokeWidth=1.45;startArrow=none;endArrow=none;exitX=1.0;exitY=0.6796116504854369;exitPerimeter=0;entryX=0.0;entryY=0.7650273224043715;entryPerimeter=0;jumpStyle=gap;jumpSize=7;" edge="1">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="link-18" parent="1" source="Match" target="PlayerAppearance" style="edgeStyle=segmentEdgeStyle;rounded=0;orthogonalLoop=1;html=1;strokeColor=#5c6f82;strokeWidth=1.45;startArrow=none;endArrow=none;exitX=0.0;exitY=0.883495145631068;exitPerimeter=0;entryX=0.7296296296296296;entryY=1.0;entryPerimeter=0;jumpStyle=gap;jumpSize=7;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="762" y="1290" />
+              <mxPoint x="762" y="1318" />
+              <mxPoint x="251" y="1318" />
+            </Array>
+          </mxGeometry>
         </mxCell>
         <mxCell id="link-18-parent" parent="link-18" vertex="1" connectable="0" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=11;labelBackgroundColor=#f7f9fc;">
+          <mxGeometry x="-1" relative="1" as="geometry">
+            <mxPoint x="-20" y="-11" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="link-18-child" parent="link-18" vertex="1" connectable="0" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=11;labelBackgroundColor=#f7f9fc;">
+          <mxGeometry x="1" relative="1" as="geometry">
+            <mxPoint x="15" y="13" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="link-19" parent="1" source="Match" target="MatchSet" style="edgeStyle=segmentEdgeStyle;rounded=0;orthogonalLoop=1;html=1;strokeColor=#5c6f82;strokeWidth=1.45;startArrow=none;endArrow=none;exitX=1.0;exitY=0.6796116504854369;exitPerimeter=0;entryX=0.0;entryY=0.7650273224043715;entryPerimeter=0;jumpStyle=gap;jumpSize=7;" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="link-19-parent" parent="link-19" vertex="1" connectable="0" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=11;labelBackgroundColor=#f7f9fc;">
           <mxGeometry x="-1" relative="1" as="geometry">
             <mxPoint x="20" y="-11" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="link-18-child" parent="link-18" vertex="1" connectable="0" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=11;labelBackgroundColor=#f7f9fc;">
+        <mxCell id="link-19-child" parent="link-19" vertex="1" connectable="0" value="0..*" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=11;labelBackgroundColor=#f7f9fc;">
           <mxGeometry x="1" relative="1" as="geometry">
             <mxPoint x="-20" y="-11" as="offset" />
           </mxGeometry>

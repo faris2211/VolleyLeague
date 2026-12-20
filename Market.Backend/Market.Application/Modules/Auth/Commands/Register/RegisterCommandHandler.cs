@@ -1,53 +1,97 @@
-using Market.Application.Modules.Auth.Common;
+using Market.Shared.Options;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using System.Net;
 
 namespace Market.Application.Modules.Auth.Commands.Register;
 
 public sealed class RegisterCommandHandler(
     IAppDbContext ctx,
-    IJwtTokenService jwt,
-    IPasswordHasher<MarketUserEntity> hasher)
-    : IRequestHandler<RegisterCommand, RegisterCommandDto>
+    IPasswordHasher<MarketUserEntity> hasher,
+    IEmailSender emailSender,
+    IOptions<FrontendOptions> frontendOptions,
+    TimeProvider timeProvider,
+    ILogger<RegisterCommandHandler> logger) : IRequestHandler<RegisterCommand>
 {
-    public async Task<RegisterCommandDto> Handle(RegisterCommand request, CancellationToken ct)
+    public static readonly TimeSpan TokenLifetime = TimeSpan.FromHours(24);
+    public static readonly TimeSpan ResendDelay = TimeSpan.FromMinutes(1);
+
+    public async Task Handle(RegisterCommand request, CancellationToken ct)
     {
-        // Required fields, lengths and the password rule are checked by RegisterCommandValidator.
-        // The unique email needs the database, so it is checked here (409, see ValidationBehavior).
-        // Case-insensitive, like login; soft-deleted users are skipped by the global query filter
-        // (the unique index on Email also ignores them and stays as the last guard).
         var email = request.Email.Trim().ToLowerInvariant();
-        if (await ctx.Users.AnyAsync(u => u.Email.ToLower() == email, ct))
-            throw new MarketConflictException("Email je već registrovan.");
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+        var user = await ctx.Users.FirstOrDefaultAsync(x => x.Email.ToLower() == email, ct);
+        AccountActivationTokenEntity? activation = null;
 
-        // A new account is always a customer: roles cannot be chosen during registration.
-        var user = new MarketUserEntity
+        if (user is null)
         {
-            Firstname = request.Firstname.Trim(),
-            Lastname = request.Lastname.Trim(),
-            Email = email,
-            Address = request.Address.TrimToNull(),
-            City = request.City.TrimToNull(),
-            IsAdmin = false,
-            IsManager = false,
-            IsEmployee = false,
-            IsEnabled = true
-        };
-        user.PasswordHash = hasher.HashPassword(user, request.Password);
-
-        ctx.Users.Add(user);
-
-        // Saved first: the access token contains the user's Id, which the database assigns.
-        await ctx.SaveChangesAsync(ct);
-
-        // The user is logged in right away, like after login
-        var tokens = ctx.StartSession(jwt, user);
-        await ctx.SaveChangesAsync(ct);
-
-        return new RegisterCommandDto
+            user = new MarketUserEntity
+            {
+                Firstname = request.Firstname.Trim(),
+                Lastname = request.Lastname.Trim(),
+                Email = email,
+                Address = request.Address.TrimToNull(),
+                City = request.City.TrimToNull(),
+                IsCoach = true
+            };
+            user.PasswordHash = hasher.HashPassword(user, request.Password);
+            ctx.Users.Add(user);
+        }
+        else
         {
-            AccessToken = tokens.AccessToken,
-            RefreshToken = tokens.RefreshTokenRaw,
-            AccessTokenExpiresAtUtc = tokens.AccessTokenExpiresAtUtc,
-            RefreshTokenExpiresAtUtc = tokens.RefreshTokenExpiresAtUtc
-        };
+            if (!user.IsCoach || !user.IsEnabled || user.EmailConfirmedAtUtc.HasValue ||
+                hasher.VerifyHashedPassword(user, user.PasswordHash, request.Password) == PasswordVerificationResult.Failed)
+            {
+                throw new MarketConflictException("Email je već registrovan.");
+            }
+
+            // Repeating registration with the same credentials recovers from an expired or undelivered link.
+            activation = await ctx.AccountActivationTokens.SingleOrDefaultAsync(x => x.UserId == user.Id, ct);
+            if (activation is not null &&
+                (activation.UsedAtUtc.HasValue || activation.ExpiresAtUtc - TokenLifetime + ResendDelay > now))
+                return;
+        }
+
+        if (activation is null)
+        {
+            activation = new AccountActivationTokenEntity { User = user };
+            ctx.AccountActivationTokens.Add(activation);
+        }
+
+        var token = SecureToken.Generate(32);
+        activation.TokenHash = SecureToken.Hash(token);
+        activation.ExpiresAtUtc = now.Add(TokenLifetime);
+
+        try
+        {
+            await ctx.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // A concurrent request has already replaced or consumed this link.
+            return;
+        }
+
+        var destination = frontendOptions.Value.BaseUrl.TrimEnd('/');
+        var link = WebUtility.HtmlEncode($"{destination}/auth/activate-account#token={Uri.EscapeDataString(token)}");
+        var name = WebUtility.HtmlEncode(user.Firstname);
+        var html = $"""
+            <p>Pozdrav {name},</p>
+            <p>Potvrdite email adresu da aktivirate trenerski račun za VolleyLeague.</p>
+            <p><a href="{link}">Aktiviraj račun</a></p>
+            <p>Ako dugme ne radi, kopirajte ovaj link u preglednik:</p>
+            <p>{link}</p>
+            <p>Link važi {TokenLifetime.TotalHours} sata i možete ga iskoristiti samo jednom.</p>
+            """;
+
+        try
+        {
+            await emailSender.SendAsync(user.Email, "VolleyLeague – aktivacija računa", html, ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogError(ex, "Activation email delivery failed for user {UserId}.", user.Id);
+            // Keep the account pending so the coach can request another link through the registration form.
+        }
     }
 }

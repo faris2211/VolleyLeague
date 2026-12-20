@@ -165,10 +165,11 @@ public static class DependencyInjection
         var user = await db.Users
             .AsNoTracking()
             .Where(u => u.Id == userId)
-            .Select(u => new { u.TokenVersion, u.IsEnabled, u.IsDeleted })
+            .Select(u => new { u.TokenVersion, u.IsEnabled, u.IsDeleted, u.IsCoach, u.EmailConfirmedAtUtc })
             .FirstOrDefaultAsync(context.HttpContext.RequestAborted);
 
-        if (user is null || !user.IsEnabled || user.IsDeleted || user.TokenVersion != tokenVersion)
+        if (user is null || !user.IsEnabled || user.IsDeleted || user.TokenVersion != tokenVersion ||
+            (user.IsCoach && !user.EmailConfirmedAtUtc.HasValue))
         {
             context.Fail("Token više nije važeći.");
         }

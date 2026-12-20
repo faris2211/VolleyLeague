@@ -1,9 +1,9 @@
 namespace Market.Application.Modules.Auth.Commands.Register;
 
 /// <summary>
-/// Registration of a new customer account. The new user is logged in immediately (the response contains tokens).
+/// Registers a coach and requests email activation.
 /// </summary>
-public sealed class RegisterCommand : IRequest<RegisterCommandDto>
+public sealed class RegisterCommand : IRequest
 {
     public string Firstname { get; init; } = string.Empty;
 

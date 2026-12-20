@@ -11,4 +11,5 @@ public sealed class GetMeQueryDto
     public required bool IsAdmin { get; init; }
     public required bool IsManager { get; init; }
     public required bool IsEmployee { get; init; }
+    public required bool IsCoach { get; init; }
 }

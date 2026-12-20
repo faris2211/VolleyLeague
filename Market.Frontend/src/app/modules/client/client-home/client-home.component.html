@@ -3,9 +3,11 @@
     <mat-card-header>
       <mat-icon mat-card-avatar class="avatar-icon">account_circle</mat-icon>
       <mat-card-title>{{ 'CLIENT.HOME.TITLE' | translate }}</mat-card-title>
-      <mat-card-subtitle>
-        {{ 'CLIENT.HOME.LOGGED_IN_AS' | translate: { email: currentUser()?.email } }}
-      </mat-card-subtitle>
+      @if (currentUser()?.email; as email) {
+        <mat-card-subtitle>
+          {{ 'CLIENT.HOME.LOGGED_IN_AS' | translate: { email } }}
+        </mat-card-subtitle>
+      }
     </mat-card-header>
 
     <mat-card-content>

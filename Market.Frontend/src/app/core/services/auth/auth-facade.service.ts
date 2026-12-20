@@ -13,8 +13,6 @@ import {
   LogoutCommand,
   RefreshTokenCommand,
   RefreshTokenCommandDto,
-  RegisterCommand,
-  RegisterCommandDto,
 } from '../../../api-services/auth/auth-api.model';
 
 import { AuthStorageService } from './auth-storage.service';
@@ -76,19 +74,6 @@ export class AuthFacadeService {
       tap((response: LoginCommandDto) => {
         this.storage.saveLogin(response);           // access + refresh + expiries
         this.decodeAndSetUser(response.accessToken); // popuni _currentUser
-      }),
-      map(() => void 0)
-    );
-  }
-
-  /**
-   * Registracija novog kupca. Backend vraća tokene (kao login), pa je korisnik odmah prijavljen.
-   */
-  register(payload: RegisterCommand): Observable<void> {
-    return this.api.register(payload).pipe(
-      tap((response: RegisterCommandDto) => {
-        this.storage.saveLogin(response);
-        this.decodeAndSetUser(response.accessToken);
       }),
       map(() => void 0)
     );
@@ -216,10 +201,11 @@ export class AuthFacadeService {
 
       const user: CurrentUserDto = {
         userId: Number(payload.sub),
-        email: payload.email,
+        email: payload.email ?? payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress'] ?? '',
         isAdmin: payload.is_admin === 'true',
         isManager: payload.is_manager === 'true',
         isEmployee: payload.is_employee === 'true',
+        isCoach: payload.is_coach === 'true',
         tokenVersion: Number(payload.ver),
       };
 
