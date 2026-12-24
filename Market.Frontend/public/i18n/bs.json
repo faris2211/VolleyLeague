@@ -1,4 +1,23 @@
 {
+  "CLUB_REVIEW": {
+    "TITLE": "Prijave klubova",
+    "SEARCH_LABEL": "Naziv kluba ili grad",
+    "SEARCH": "Pretraži",
+    "ALL_STATUSES": "Svi statusi",
+    "LOADING": "Učitavanje prijava klubova",
+    "EMPTY": "Nema prijava koje odgovaraju filterima.",
+    "ACTIONS": "Radnje",
+    "REVIEW": "Obradi",
+    "DECISION": "Odluka",
+    "REASON": "Obrazloženje",
+    "CONFIRM": "Potvrdi odluku",
+    "SAVED": "Odluka je sačuvana.",
+    "DECISIONS": {
+      "Approved": "Odobri",
+      "ReturnedForCorrection": "Vrati na doradu",
+      "Rejected": "Odbij"
+    }
+  },
   "CLUB_APPLICATION": {
     "TITLE": "Prijava kluba",
     "REFRESH": "Osvježi",

@@ -1,4 +1,23 @@
 {
+  "CLUB_REVIEW": {
+    "TITLE": "Club applications",
+    "SEARCH_LABEL": "Club name or city",
+    "SEARCH": "Search",
+    "ALL_STATUSES": "All statuses",
+    "LOADING": "Loading club applications",
+    "EMPTY": "No applications match these filters.",
+    "ACTIONS": "Actions",
+    "REVIEW": "Review",
+    "DECISION": "Decision",
+    "REASON": "Reason",
+    "CONFIRM": "Confirm decision",
+    "SAVED": "Decision saved.",
+    "DECISIONS": {
+      "Approved": "Approve",
+      "ReturnedForCorrection": "Return for correction",
+      "Rejected": "Reject"
+    }
+  },
   "CLUB_APPLICATION": {
     "TITLE": "Club application",
     "REFRESH": "Refresh",

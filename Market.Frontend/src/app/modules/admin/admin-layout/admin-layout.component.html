@@ -55,6 +55,13 @@
 
     <!-- NAVIGATION MENU -->
     <mat-nav-list>
+      <a mat-list-item routerLink="/admin/club-applications" routerLinkActive="active">
+        <mat-icon matListItemIcon>sports_volleyball</mat-icon>
+        <span matListItemTitle>{{ 'CLUB_REVIEW.TITLE' | translate }}</span>
+      </a>
+
+      <mat-divider></mat-divider>
+
       <!-- CATALOG SECTION -->
       <div class="nav-section-title">
         {{ 'ADMIN_PANEL.MENU.CATALOG' | translate }}

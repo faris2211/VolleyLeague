@@ -14,12 +14,17 @@ import {PromotionUpsertComponent} from './catalogs/promotions/promotion-upsert/p
 import {OrderEditComponent} from './orders/order-edit/order-edit.component';
 import {ExchangeRatesComponent} from './finance/exchange-rates/exchange-rates.component';
 import {unsavedChangesGuard} from '../shared/guards/unsaved-changes.guard';
+import { AdminClubApplicationsComponent } from './club-applications/admin-club-applications.component';
 
 const routes: Routes = [
   {
     path: '',
     component: AdminLayoutComponent,
     children: [
+      {
+        path: 'club-applications',
+        component: AdminClubApplicationsComponent,
+      },
       // PRODUCTS
       {
         path: 'products',

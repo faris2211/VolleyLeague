@@ -1,0 +1,49 @@
+<h2 mat-dialog-title>{{ application.name }}</h2>
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <mat-dialog-content>
+    <dl>
+      <dt>{{ 'CLUB_APPLICATION.CITY' | translate }}</dt>
+      <dd>{{ application.city }}</dd>
+      <dt>{{ 'CLUB_APPLICATION.STATUS' | translate }}</dt>
+      <dd>{{ 'CLUB_APPLICATION.STATUSES.' + application.status | translate }}</dd>
+      <dt>{{ 'CLUB_APPLICATION.SUBMITTED_AT' | translate }}</dt>
+      <dd>{{ application.submittedAtUtc | date:'short' }}</dd>
+      @if (application.decidedAtUtc) {
+        <dt>{{ 'CLUB_APPLICATION.DECIDED_AT' | translate }}</dt>
+        <dd>{{ application.decidedAtUtc | date:'short' }}</dd>
+      }
+      @if (application.decisionNote) {
+        <dt>{{ 'CLUB_APPLICATION.DECISION_NOTE' | translate }}</dt>
+        <dd>{{ application.decisionNote }}</dd>
+      }
+    </dl>
+
+    @if (application.status === 'Submitted') {
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'CLUB_REVIEW.DECISION' | translate }}</mat-label>
+        <mat-select formControlName="decision" required>
+          @for (decision of decisions; track decision) {
+            <mat-option [value]="decision">{{ 'CLUB_REVIEW.DECISIONS.' + decision | translate }}</mat-option>
+          }
+        </mat-select>
+        <mat-error><app-fit-field-error [control]="form.controls.decision" /></mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'CLUB_REVIEW.REASON' | translate }}</mat-label>
+        <textarea matInput formControlName="decisionNote" rows="3" maxlength="1000" [required]="needsReason"></textarea>
+        <mat-error><app-fit-field-error [control]="form.controls.decisionNote" /></mat-error>
+      </mat-form-field>
+    }
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close [disabled]="saving()">{{ 'COMMON.CLOSE' | translate }}</button>
+    @if (application.status === 'Submitted') {
+      <button mat-flat-button type="submit" [disabled]="saving()">{{ 'CLUB_REVIEW.CONFIRM' | translate }}</button>
+    }
+  </mat-dialog-actions>
+</form>

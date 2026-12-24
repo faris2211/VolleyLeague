@@ -1,0 +1,14 @@
+@use '../admin-page';
+
+.applications-page { @include admin-page.container; }
+.page-header { @include admin-page.header-card; }
+.table-card { @include admin-page.table-card; }
+.error { @include admin-page.error-banner; }
+.empty { @include admin-page.state; }
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+}

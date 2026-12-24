@@ -1,4 +1,6 @@
 using Market.Application.Modules.League.ClubApplications;
+using Market.Application.Modules.League.ClubApplications.Queries;
+using Market.Application.Common;
 using Market.Domain.Entities.Identity;
 using Market.Domain.Entities.League;
 using Microsoft.AspNetCore.Identity;
@@ -12,6 +14,7 @@ namespace Market.Tests.ClubApplicationTests.IntegrationTests;
 public sealed class ClubApplicationIntegrationTests(CustomWebApplicationFactory<Program> factory)
 {
     private const string Route = "api/club-application/me";
+    private const string AdminRoute = "api/admin/club-applications";
     private const string Password = "Coach123!";
 
     [Fact]
@@ -94,6 +97,82 @@ public sealed class ClubApplicationIntegrationTests(CustomWebApplicationFactory<
         Assert.Equal(HttpStatusCode.Forbidden, (await admin.GetAsync(Route)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await admin.PostAsJsonAsync(Route, input)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await admin.PutAsJsonAsync(Route, input)).StatusCode);
+    }
+
+    [Theory]
+    [InlineData(ClubApplicationStatus.Approved, null)]
+    [InlineData(ClubApplicationStatus.ReturnedForCorrection, "Ispravite grad kluba.")]
+    [InlineData(ClubApplicationStatus.Rejected, "Klub ne ispunjava uslove.")]
+    public async Task AdminCanDecideSubmittedApplicationAndCoachSeesOutcome(
+        ClubApplicationStatus decision, string? decisionNote)
+    {
+        using var coach = await CreateCoachClientAsync();
+        using var admin = await factory.GetAuthenticatedClientAsync();
+        var (id, clubName, version) = await SubmitForReviewAsync(coach);
+
+        var pending = await admin.GetFromJsonAsync<PageResult<AdminClubApplicationDto>>(
+            $"{AdminRoute}?status=Submitted&search={Uri.EscapeDataString(clubName)}&paging.pageSize=1");
+        Assert.NotNull(pending);
+        Assert.Equal(1, pending.TotalItems);
+        var item = Assert.Single(pending.Items);
+        Assert.Equal(id, item.Id);
+        Assert.Equal(clubName, item.Application.Name);
+        Assert.Equal(version, item.Application.Version);
+
+        var review = new { Decision = decision.ToString(), DecisionNote = decisionNote, Version = version };
+        Assert.Equal(HttpStatusCode.NoContent,
+            (await admin.PutAsJsonAsync($"{AdminRoute}/{id}/decision", review)).StatusCode);
+        var application = await coach.GetFromJsonAsync<ClubApplicationDto>(Route);
+        Assert.NotNull(application);
+        Assert.Equal(decision, application.Status);
+        Assert.Equal(decisionNote, application.DecisionNote);
+        Assert.NotNull(application.DecidedAtUtc);
+        Assert.Equal(HttpStatusCode.Conflict,
+            (await admin.PutAsJsonAsync($"{AdminRoute}/{id}/decision", review)).StatusCode);
+
+        var remaining = await admin.GetFromJsonAsync<PageResult<AdminClubApplicationDto>>(
+            $"{AdminRoute}?status=Submitted&search={Uri.EscapeDataString(clubName)}");
+        Assert.NotNull(remaining);
+        Assert.Empty(remaining.Items);
+    }
+
+    [Fact]
+    public async Task CoachCannotReviewAndAdminMustGiveReasonAndUseCurrentVersion()
+    {
+        using var coach = await CreateCoachClientAsync();
+        using var admin = await factory.GetAuthenticatedClientAsync();
+        var (id, _, version) = await SubmitForReviewAsync(coach);
+        var reviewUrl = $"{AdminRoute}/{id}/decision";
+        var review = new { Decision = "Rejected", DecisionNote = "Nedostaju podaci.", Version = version };
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await coach.GetAsync(AdminRoute)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await coach.PutAsJsonAsync(reviewUrl, review)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PutAsJsonAsync(reviewUrl,
+            new { Decision = "ReturnedForCorrection", DecisionNote = "  ", Version = version })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PutAsJsonAsync(reviewUrl,
+            new { Decision = "Rejected", Version = version })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PutAsJsonAsync(reviewUrl,
+            new { Decision = "Submitted", Version = version })).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await admin.PutAsJsonAsync(reviewUrl,
+            new { review.Decision, review.DecisionNote, Version = new byte[8] })).StatusCode);
+
+        var unchanged = await coach.GetFromJsonAsync<ClubApplicationDto>(Route);
+        Assert.NotNull(unchanged);
+        Assert.Equal(ClubApplicationStatus.Submitted, unchanged.Status);
+    }
+
+    private async Task<(int Id, string ClubName, byte[] Version)> SubmitForReviewAsync(HttpClient coach)
+    {
+        var clubName = $"OK {Guid.NewGuid():N}";
+        (await coach.PostAsJsonAsync(Route, new { Name = clubName, City = "Mostar" })).EnsureSuccessStatusCode();
+
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
+        var application = await db.ClubApplications.SingleAsync(x => x.Club.Name == clubName);
+        // EF InMemory does not generate SQL Server rowversions.
+        application.Version = [0, 0, 0, 0, 0, 0, 0, 1];
+        await db.SaveChangesAsync();
+        return (application.Id, clubName, application.Version);
     }
 
     private async Task<HttpClient> CreateCoachClientAsync()
