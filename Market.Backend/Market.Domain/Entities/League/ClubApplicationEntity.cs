@@ -2,6 +2,8 @@ namespace Market.Domain.Entities.League;
 
 public sealed class ClubApplicationEntity
 {
+    public const int DecisionNoteMaxLength = 1000;
+
     public int Id { get; set; }
     public int ClubId { get; set; }
     public ClubEntity Club { get; set; } = null!;

@@ -1,0 +1,70 @@
+<section class="applications-page">
+  <header class="page-header">
+    <div class="title-section">
+      <span class="title-icon"><mat-icon>sports_volleyball</mat-icon></span>
+      <h1>{{ 'CLUB_REVIEW.TITLE' | translate }}</h1>
+    </div>
+    <button mat-stroked-button type="button" (click)="loadPagedData()" [disabled]="isLoading">
+      <mat-icon>refresh</mat-icon>
+      {{ 'CLUB_APPLICATION.REFRESH' | translate }}
+    </button>
+  </header>
+
+  <form class="filters" [formGroup]="filters" (ngSubmit)="applyFilters()">
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'CLUB_REVIEW.SEARCH_LABEL' | translate }}</mat-label>
+      <input matInput formControlName="search" maxlength="150" />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'CLUB_APPLICATION.STATUS' | translate }}</mat-label>
+      <mat-select formControlName="status">
+        <mat-option value="">{{ 'CLUB_REVIEW.ALL_STATUSES' | translate }}</mat-option>
+        @for (status of statuses; track status) {
+          <mat-option [value]="status">{{ 'CLUB_APPLICATION.STATUSES.' + status | translate }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <button mat-flat-button type="submit">{{ 'CLUB_REVIEW.SEARCH' | translate }}</button>
+  </form>
+
+  @if (isLoading) {
+    <mat-progress-bar mode="indeterminate" [attr.aria-label]="'CLUB_REVIEW.LOADING' | translate" />
+  } @else if (errorMessage) {
+    <p class="error" role="alert">{{ errorMessage }}</p>
+  } @else if (!items.length) {
+    <p class="empty">{{ 'CLUB_REVIEW.EMPTY' | translate }}</p>
+  } @else {
+    <div class="table-card">
+      <table mat-table [dataSource]="items" [attr.aria-label]="'CLUB_REVIEW.TITLE' | translate">
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>{{ 'CLUB_APPLICATION.NAME' | translate }}</th>
+          <td mat-cell *matCellDef="let item">{{ item.application.name }}</td>
+        </ng-container>
+        <ng-container matColumnDef="city">
+          <th mat-header-cell *matHeaderCellDef>{{ 'CLUB_APPLICATION.CITY' | translate }}</th>
+          <td mat-cell *matCellDef="let item">{{ item.application.city }}</td>
+        </ng-container>
+        <ng-container matColumnDef="submittedAt">
+          <th mat-header-cell *matHeaderCellDef>{{ 'CLUB_APPLICATION.SUBMITTED_AT' | translate }}</th>
+          <td mat-cell *matCellDef="let item">{{ item.application.submittedAtUtc | date:'short' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>{{ 'CLUB_APPLICATION.STATUS' | translate }}</th>
+          <td mat-cell *matCellDef="let item">{{ 'CLUB_APPLICATION.STATUSES.' + item.application.status | translate }}</td>
+        </ng-container>
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>{{ 'CLUB_REVIEW.ACTIONS' | translate }}</th>
+          <td mat-cell *matCellDef="let item">
+            <button mat-button type="button" (click)="openApplication(item)">
+              {{ (item.application.status === 'Submitted' ? 'CLUB_REVIEW.REVIEW' : 'COMMON.DETAILS') | translate }}
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      </table>
+    </div>
+    <app-fit-paginator-bar [vm]="this" />
+  }
+</section>

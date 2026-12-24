@@ -7,7 +7,7 @@ public sealed class ClubApplicationConfiguration : IEntityTypeConfiguration<Club
     public void Configure(EntityTypeBuilder<ClubApplicationEntity> builder)
     {
         builder.ToTable("ClubApplications");
-        builder.Property(x => x.DecisionNote).HasMaxLength(1000);
+        builder.Property(x => x.DecisionNote).HasMaxLength(ClubApplicationEntity.DecisionNoteMaxLength);
         builder.Property(x => x.Version).IsRowVersion();
         builder.HasOne(x => x.Club).WithOne()
             .HasForeignKey<ClubApplicationEntity>(x => x.ClubId)
