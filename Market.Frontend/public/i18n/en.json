@@ -1,4 +1,25 @@
 {
+  "CLUB_APPLICATION": {
+    "TITLE": "Club application",
+    "REFRESH": "Refresh",
+    "LOADING": "Loading application",
+    "STATUS": "Status",
+    "SUBMITTED_AT": "Submitted",
+    "DECIDED_AT": "Reviewed",
+    "DECISION_NOTE": "Administrator's note",
+    "NAME": "Club name",
+    "CITY": "City",
+    "SUBMIT": "Submit application",
+    "RESUBMIT": "Resubmit application",
+    "CONFIRM_TITLE": "Submit club application?",
+    "CONFIRM_MESSAGE": "After submitting, you can edit the application if the administrator returns it for correction.",
+    "STATUSES": {
+      "Submitted": "Submitted",
+      "ReturnedForCorrection": "Returned for correction",
+      "Approved": "Approved",
+      "Rejected": "Rejected"
+    }
+  },
   "APP": {
     "TITLE": "Welcome to our app",
     "DESCRIPTION": "This is an example of localization."

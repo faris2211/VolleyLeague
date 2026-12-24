@@ -1,0 +1,73 @@
+<section class="club-application">
+  <header>
+    <h1>{{ 'CLUB_APPLICATION.TITLE' | translate }}</h1>
+    <button mat-stroked-button type="button" (click)="load()" [disabled]="loading() || saving()">
+      <mat-icon>refresh</mat-icon>
+      {{ 'CLUB_APPLICATION.REFRESH' | translate }}
+    </button>
+  </header>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" [attr.aria-label]="'CLUB_APPLICATION.LOADING' | translate" />
+  } @else if (loadError()) {
+    <p class="error" role="alert">{{ loadError() }}</p>
+  } @else {
+    @if (application(); as current) {
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-card-title>{{ current.name }}</mat-card-title>
+          <mat-card-subtitle>{{ current.city }}</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <dl aria-live="polite">
+            <div>
+              <dt>{{ 'CLUB_APPLICATION.STATUS' | translate }}</dt>
+              <dd>{{ 'CLUB_APPLICATION.STATUSES.' + current.status | translate }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'CLUB_APPLICATION.SUBMITTED_AT' | translate }}</dt>
+              <dd>{{ current.submittedAtUtc | date:'short' }}</dd>
+            </div>
+            @if (current.decidedAtUtc) {
+              <div>
+                <dt>{{ 'CLUB_APPLICATION.DECIDED_AT' | translate }}</dt>
+                <dd>{{ current.decidedAtUtc | date:'short' }}</dd>
+              </div>
+            }
+            @if (current.decisionNote; as note) {
+              <div>
+                <dt>{{ 'CLUB_APPLICATION.DECISION_NOTE' | translate }}</dt>
+                <dd class="decision-note">{{ note }}</dd>
+              </div>
+            }
+          </dl>
+        </mat-card-content>
+      </mat-card>
+    }
+
+    @if (!application() || application()?.status === 'ReturnedForCorrection') {
+      <mat-card appearance="outlined">
+        <mat-card-content>
+          <form [formGroup]="form" (ngSubmit)="submit()">
+            <mat-form-field appearance="outline">
+              <mat-label>{{ 'CLUB_APPLICATION.NAME' | translate }}</mat-label>
+              <input matInput formControlName="name" maxlength="150" [readonly]="saving()" required />
+              <mat-error><app-fit-field-error [control]="form.controls.name" /></mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>{{ 'CLUB_APPLICATION.CITY' | translate }}</mat-label>
+              <input matInput formControlName="city" maxlength="100" [readonly]="saving()" required />
+              <mat-error><app-fit-field-error [control]="form.controls.city" /></mat-error>
+            </mat-form-field>
+            @if (submitError()) {
+              <p class="error" role="alert">{{ submitError() }}</p>
+            }
+            <button mat-flat-button type="submit" [disabled]="saving()">
+              {{ (application() ? 'CLUB_APPLICATION.RESUBMIT' : 'CLUB_APPLICATION.SUBMIT') | translate }}
+            </button>
+          </form>
+        </mat-card-content>
+      </mat-card>
+    }
+  }
+</section>

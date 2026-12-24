@@ -1,6 +1,7 @@
 ﻿using Market.Application.Abstractions;
 using Market.Domain.Entities.Finance;
 using Market.Domain.Entities.Sales;
+using Market.Domain.Entities.League;
 
 namespace Market.Infrastructure.Database;
 
@@ -13,6 +14,8 @@ public partial class DatabaseContext : DbContext, IAppDbContext
     public DbSet<RefreshTokenEntity> RefreshTokens => Set<RefreshTokenEntity>();
     public DbSet<PasswordResetTokenEntity> PasswordResetTokens => Set<PasswordResetTokenEntity>();
     public DbSet<AccountActivationTokenEntity> AccountActivationTokens => Set<AccountActivationTokenEntity>();
+    public DbSet<ClubEntity> Clubs => Set<ClubEntity>();
+    public DbSet<ClubApplicationEntity> ClubApplications => Set<ClubApplicationEntity>();
 
     public DbSet<OrderEntity> Orders => Set<OrderEntity>();
     public DbSet<OrderItemEntity> OrderItems => Set<OrderItemEntity>();
