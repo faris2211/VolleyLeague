@@ -15,6 +15,12 @@
     </mat-card-content>
 
     <mat-card-actions align="end">
+      @if (currentUser()?.isCoach) {
+        <a mat-flat-button routerLink="/client/club-application">
+          <mat-icon>sports_volleyball</mat-icon>
+          {{ 'CLUB_APPLICATION.TITLE' | translate }}
+        </a>
+      }
       <a mat-flat-button routerLink="/client/orders">
         <mat-icon>receipt_long</mat-icon>
         {{ 'CLIENT.HOME.MY_ORDERS' | translate }}

@@ -1,4 +1,25 @@
 {
+  "CLUB_APPLICATION": {
+    "TITLE": "Prijava kluba",
+    "REFRESH": "Osvježi",
+    "LOADING": "Učitavanje prijave",
+    "STATUS": "Status",
+    "SUBMITTED_AT": "Poslano",
+    "DECIDED_AT": "Obrađeno",
+    "DECISION_NOTE": "Napomena administratora",
+    "NAME": "Naziv kluba",
+    "CITY": "Grad",
+    "SUBMIT": "Podnesi prijavu",
+    "RESUBMIT": "Ponovo podnesi prijavu",
+    "CONFIRM_TITLE": "Podnijeti prijavu kluba?",
+    "CONFIRM_MESSAGE": "Nakon slanja možete mijenjati podatke ako administrator vrati prijavu na doradu.",
+    "STATUSES": {
+      "Submitted": "Podnesena",
+      "ReturnedForCorrection": "Vraćena na doradu",
+      "Approved": "Odobrena",
+      "Rejected": "Odbijena"
+    }
+  },
   "APP": {
     "TITLE": "Dobrodošli u našu aplikaciju",
     "DESCRIPTION": "Ovo je primjer lokalizacije."

@@ -7,6 +7,7 @@ import {ClientHomeComponent} from './client-home/client-home.component';
 import {ClientOrdersComponent} from './client-orders/client-orders.component';
 import {ClientOrderDetailsComponent} from './client-order-details/client-order-details.component';
 import {AccountModule} from '../account/account-module';
+import {ClubApplicationComponent} from './club-application/club-application.component';
 
 
 @NgModule({
@@ -14,7 +15,8 @@ import {AccountModule} from '../account/account-module';
     ClientLayoutComponent,
     ClientHomeComponent,
     ClientOrdersComponent,
-    ClientOrderDetailsComponent
+    ClientOrderDetailsComponent,
+    ClubApplicationComponent
   ],
   imports: [
     SharedModule,

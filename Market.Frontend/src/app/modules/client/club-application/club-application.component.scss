@@ -1,0 +1,51 @@
+@use '../client-page';
+
+.club-application {
+  @include client-page.page;
+  max-width: 720px;
+  display: grid;
+  gap: 20px;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+h1 {
+  @include client-page.page-title;
+}
+
+form, dl {
+  display: grid;
+  gap: 12px;
+}
+
+form {
+  padding-top: 16px;
+}
+
+form button {
+  justify-self: start;
+}
+
+dt {
+  font-weight: 600;
+}
+
+dd {
+  margin: 4px 0 0;
+}
+
+.decision-note {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.error {
+  margin: 0;
+  color: var(--mat-sys-error, #b3261e);
+}

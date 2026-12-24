@@ -109,6 +109,9 @@ public static class DependencyInjection
             o.AddPolicy(PolicyNames.Admin, policy => policy
                 .RequireAuthenticatedUser()
                 .RequireClaim("is_admin", "true"));
+            o.AddPolicy(PolicyNames.Coach, policy => policy
+                .RequireAuthenticatedUser()
+                .RequireClaim("is_coach", "true"));
         });
 
         // Swagger with Bearer auth
@@ -169,7 +172,8 @@ public static class DependencyInjection
             .FirstOrDefaultAsync(context.HttpContext.RequestAborted);
 
         if (user is null || !user.IsEnabled || user.IsDeleted || user.TokenVersion != tokenVersion ||
-            (user.IsCoach && !user.EmailConfirmedAtUtc.HasValue))
+            (user.IsCoach && !user.EmailConfirmedAtUtc.HasValue) ||
+            (!user.IsCoach && principal!.HasClaim("is_coach", "true")))
         {
             context.Fail("Token više nije važeći.");
         }

@@ -41,6 +41,12 @@
 
       <mat-menu #accountMenu="matMenu">
         <div class="account-email">{{ currentUser.currentUser()?.email }}</div>
+        @if (currentUser.currentUser()?.isCoach) {
+          <a mat-menu-item routerLink="/client/club-application">
+            <mat-icon>sports_volleyball</mat-icon>
+            <span>{{ 'CLUB_APPLICATION.TITLE' | translate }}</span>
+          </a>
+        }
         <a mat-menu-item routerLink="/client/orders">
           <mat-icon>receipt_long</mat-icon>
           <span>{{ 'PUBLIC.NAV.MY_ORDERS' | translate }}</span>
